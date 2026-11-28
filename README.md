@@ -12,7 +12,8 @@ L'interface est en **anglais**. Chaque étape tient en **4 champs** : titre, T-c
 
 En haut de l'app, un segmented control passe d'une vue à l'autre : **Journal | Planning | Master data**. La vue active est dans l'URL (`?view=planning`, `?view=master-data`). Si le Journal a des modifications non enregistrées, l'alerte habituelle s'affiche avant de changer de vue.
 
-### Planning (le plan à suivre) · vide au départ
+### Planning (le plan à suivre)
+- Pré-rempli avec le **Team 2 Configuration & Test Guide** v1.0 : `supabase/seed_planning_team2_guide.sql` crée 12 phases (Step 0, blocs A à I dans l'ordre du chemin critique, tests T1–T12) et 94 tâches, avec le responsable, le type (Config / Check / Flow test / Final test) et le détail « What to enter · Check » de chaque ligne. Un clic sur une tâche déplie tout le détail.
 - Carte d'en-tête : avancement global en %, barre de progression, « X done · Y in progress · Z to do, out of N tasks », filtres responsable et statut, **Go to next task** (fait défiler jusqu'à la première tâche non terminée et la surligne), **+ New phase**.
 - Une carte par phase, triée par nom (« 01 · … », « 02 · … ») : statut calculé (Done / In progress / To do), x/y et mini barre, renommer, supprimer (avec confirmation).
 - Chaque tâche : badge de type (Config gris, Check bleu, Flow test vert, Final test orange), titre et détail, statut en un clic (segmented control), responsable, **Edit** (titre, détail, type, phase, ordre, suppression). Une tâche Done est barrée.
@@ -75,7 +76,8 @@ En haut de l'app, un segmented control passe d'une vue à l'autre : **Journal | 
     ├── migrations/0001_init.sql     Tables, RLS, bucket « captures », Realtime
     ├── migrations/0002_blocks.sql   Blocs créés par l'équipe (numérotation automatique)
     ├── migrations/0003_planning_master_data.sql  Tables plan_tasks et master_data, RLS, Realtime, index unique partiel
-    ├── seed_master_data.sql         Registre Master data pré-rempli (40 objets) ; aucun seed pour le planning
+    ├── seed_master_data.sql         Registre Master data pré-rempli (40 objets)
+    ├── seed_planning_team2_guide.sql  Planning pré-rempli depuis le Team 2 guide (94 tâches)
     └── seed.sql                     Étapes 1.1 à 1.7 (facultatif)
 ```
 
@@ -90,7 +92,7 @@ npm i
 ### 2. Projet Supabase
 
 1. Crée un projet sur [supabase.com](https://supabase.com).
-2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_init.sql`, `0002_blocks.sql` et `0003_planning_master_data.sql`, puis `supabase/seed_master_data.sql` (une seule fois). Ce script crée :
+2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_init.sql`, `0002_blocks.sql` et `0003_planning_master_data.sql`, puis `supabase/seed_master_data.sql` et `supabase/seed_planning_team2_guide.sql` (une seule fois chacun). Ce script crée :
    - les tables `members`, `steps` et `captures` ;
    - les policies RLS : tout membre connecté peut tout lire et tout modifier ;
    - le bucket **privé** `captures` et ses policies ;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { MEMBERS } from "@/lib/types";
 import {
   PLAN_KIND_LABEL,
@@ -37,10 +38,11 @@ export function TaskRow({
   onMove: (dir: -1 | 1) => void;
 }) {
   const done = task.statut === "fait";
+  const [open, setOpen] = useState(false);
   return (
     <li
       id={`task-${task.id}`}
-      className={`flex items-center gap-3 px-4 py-2.5 transition-colors duration-700 ${highlighted ? "bg-blue/15" : ""}`}
+      className={`flex items-start gap-3 px-4 py-2.5 transition-colors duration-700 ${highlighted ? "bg-blue/15" : ""}`}
     >
       {showReorder && (
         <span className="flex shrink-0 flex-col">
@@ -64,13 +66,21 @@ export function TaskRow({
           </button>
         </span>
       )}
-      <span className={`w-[78px] shrink-0 rounded-[6px] px-1.5 py-0.5 text-center text-[11.5px] font-semibold ${PLAN_KIND_STYLE[task.kind]}`}>
+      <span className={`mt-0.5 w-[78px] shrink-0 rounded-[6px] px-1.5 py-0.5 text-center text-[11.5px] font-semibold ${PLAN_KIND_STYLE[task.kind]}`}>
         {PLAN_KIND_LABEL[task.kind]}
       </span>
-      <div className={`min-w-0 flex-1 ${done ? "text-label3 line-through decoration-label3/60" : ""}`}>
-        <p className="truncate text-[14px] font-medium">{task.titre || <em className="text-label3">Untitled</em>}</p>
-        {task.detail && <p className="truncate text-[12.5px] text-label3">{task.detail}</p>}
-      </div>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        title={open ? "Show less" : "Show the full detail"}
+        className={`min-w-0 flex-1 text-left ${done ? "text-label3 line-through decoration-label3/60" : ""}`}
+      >
+        <p className={`text-[14px] font-medium ${open ? "" : "truncate"}`}>{task.titre || <em className="text-label3">Untitled</em>}</p>
+        {task.detail && (
+          <p className={`text-[12.5px] text-label3 ${open ? "mt-1 whitespace-pre-wrap leading-relaxed" : "truncate"}`}>{task.detail}</p>
+        )}
+      </button>
       <div className="w-[270px] shrink-0">
         <SegmentedControl
           label={`Status of ${task.titre}`}
