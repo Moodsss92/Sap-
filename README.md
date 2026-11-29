@@ -16,6 +16,15 @@ L'interface est en **anglais**. Chaque étape tient en **4 champs** : titre, T-c
 - Schéma de la chaîne des transferts intercompany (SVG en ligne) : C2NL (Breda P2BR, Delft P2DE) et C2BE (Brussels P2BX, Antwerp P2AN), flux D1, A1, B1.
 - Activité récente : les 15 dernières modifications (Journal, Planning, Master data, captures) avec l'utilisateur et l'heure. Elle reflète la dernière modification de chaque élément ; les suppressions n'y apparaissent pas.
 
+### Documents (livrables du business case)
+- Un seul endroit pour tous les livrables : bouton **Upload** ou glisser-déposer un fichier n'importe où sur la vue. PDF, DOCX, XLSX, PPTX, PNG, JPG, 50 Mo maximum.
+- Chaque document : titre, catégorie (Blueprint, Configuration document, User manual, Test scripts / test log, Presentation, Master data, Meeting notes, Other), propriétaire, statut **Draft → In review → Final** (gris / orange / vert), visibilité, notes, phase du planning (A–J ou Tests) et livrable de la checklist.
+- **Visibilité** : « Only me » (brouillon, visible seulement par le propriétaire, valeur par défaut) ou « Team ». Seul le propriétaire change la visibilité ; la règle est appliquée par la base (RLS), pas seulement par l'interface.
+- **Versions** : « Upload new version » garde toutes les versions (1, 2, 3 …) avec date et auteur de l'envoi ; la dernière est affichée, l'historique est dans le panneau latéral et chaque version reste téléchargeable.
+- Vue grille ou liste, recherche, puces de catégorie, filtres propriétaire et statut. Aperçu intégré des PDF et images ; les autres fichiers se téléchargent.
+- Suppression réservée au propriétaire, avec confirmation (toutes les versions et leurs fichiers sont supprimés).
+- Overview : carte **Deliverables** (Blueprint, Configuration document, 3 user manuals, Test log, Final presentation) avec Missing / Draft / In review / Final.
+
 ### Gallery
 - Toutes les captures en grille, filtres par bloc, responsable et étape ; lightbox avec légende, titre de l'étape et T-code, navigation ← →, bouton « Open step ».
 
@@ -23,7 +32,7 @@ L'interface est en **anglais**. Chaque étape tient en **4 champs** : titre, T-c
 - Bouton **Print** (Overview, Journal) : documentation par bloc ou par personne, étapes et captures dans l'ordre, légendes ; « Print / Save as PDF » (la barre de navigation est masquée à l'impression).
 
 
-En haut de l'app, un segmented control passe d'une vue à l'autre : **Journal | Planning | Master data**. La vue active est dans l'URL (`?view=planning`, `?view=master-data`). Si le Journal a des modifications non enregistrées, l'alerte habituelle s'affiche avant de changer de vue.
+En haut de l'app, un segmented control passe d'une vue à l'autre : **Overview | Journal | Planning | Master data | Documents | Gallery**. La vue active est dans l'URL (`?view=planning`, `?view=documents`…). Si le Journal a des modifications non enregistrées, l'alerte habituelle s'affiche avant de changer de vue.
 
 ### Planning (le plan à suivre)
 - Pré-rempli avec le **Team 2 Configuration & Test Guide** v1.0 : `supabase/seed_planning_team2_guide.sql` crée 12 phases (Step 0, blocs A à I dans l'ordre du chemin critique, tests T1–T12) et 94 tâches, avec le responsable, le type (Config / Check / Flow test / Final test) et le détail « What to enter · Check » de chaque ligne. Un clic sur une tâche déplie tout le détail.
@@ -110,7 +119,7 @@ npm i
 ### 2. Projet Supabase
 
 1. Crée un projet sur [supabase.com](https://supabase.com).
-2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_init.sql`, `0002_blocks.sql`, `0003_planning_master_data.sql` et `0004_step_plan_link.sql`, puis `supabase/seed_master_data.sql` et `supabase/seed_planning_team2_guide.sql` (une seule fois chacun). Ce script crée :
+2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_init.sql`, `0002_blocks.sql`, `0003_planning_master_data.sql`, `0004_step_plan_link.sql` et `0005_documents.sql`, puis `supabase/seed_master_data.sql` et `supabase/seed_planning_team2_guide.sql` (une seule fois chacun). Ce script crée :
    - les tables `members`, `steps` et `captures` ;
    - les policies RLS : tout membre connecté peut tout lire et tout modifier ;
    - le bucket **privé** `captures` et ses policies ;
@@ -118,8 +127,9 @@ npm i
 
    Avec la CLI Supabase, tu peux aussi lancer `supabase db push`.
 3. Facultatif : exécute `supabase/seed.sql` pour créer les étapes 1.1 à 1.7 (responsable : Moad).
-4. Vérifie que le bucket `captures` existe et qu'il est **privé** (Storage › Buckets). Le script le crée ; sinon, crée-le à la main avec le nom `captures`, sans cocher « Public ».
-5. Dans **Authentication › Sign In / Providers**, active **Allow anonymous sign-ins** : c'est ce qui permet d'entrer sans e-mail. Sans ce réglage, l'app affiche un écran qui l'explique.
+4. `0005_documents.sql` crée le bucket **privé** `documents` (50 Mo, PDF / DOCX / XLSX / PPTX / PNG / JPG), les tables `documents` et `document_versions` et leurs policies.
+5. Vérifie que le bucket `captures` existe et qu'il est **privé** (Storage › Buckets). Le script le crée ; sinon, crée-le à la main avec le nom `captures`, sans cocher « Public ».
+6. Dans **Authentication › Sign In / Providers**, active **Allow anonymous sign-ins** : c'est ce qui permet d'entrer sans e-mail. Sans ce réglage, l'app affiche un écran qui l'explique.
 
    ⚠️ Toute personne qui a le lien du site peut entrer et modifier le journal. Ne le partage qu'avec l'équipe.
 

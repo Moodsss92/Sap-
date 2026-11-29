@@ -5,6 +5,8 @@ import { MD_ETAT_LABEL, mdTypeLabel, type MasterData } from "@/lib/masterData";
 import { PLAN_STATUT_LABEL, comparePhases, type PlanStatut, type PlanTask } from "@/lib/planning";
 import { MEMBERS, STATUT_LABEL, type Capture, type Step } from "@/lib/types";
 import { ProcessChain } from "./ProcessChain";
+import { DeliverablesCard } from "./DeliverablesCard";
+import type { DocumentRow } from "@/lib/documents";
 
 const STATUS_DOT: Record<PlanStatut, string> = { fait: "bg-green", encours: "bg-orange", afaire: "bg-gray" };
 const STATUS_PILL: Record<PlanStatut, string> = {
@@ -89,6 +91,8 @@ export function OverviewView({
   nameOf,
   onOpenStep,
   onOpenView,
+  docs,
+  onOpenDoc,
 }: {
   steps: Step[];
   captures: Capture[];
@@ -96,7 +100,9 @@ export function OverviewView({
   md: MasterData[];
   nameOf: (id: string | null | undefined) => string | undefined;
   onOpenStep: (id: string) => void;
-  onOpenView: (v: "planning" | "master-data" | "gallery" | "journal") => void;
+  onOpenView: (v: "planning" | "master-data" | "gallery" | "journal" | "documents") => void;
+  docs: DocumentRow[];
+  onOpenDoc: (id: string) => void;
 }) {
   const [openOwner, setOpenOwner] = useState<string>("");
 
@@ -214,6 +220,8 @@ export function OverviewView({
         <Kpi label="Master data created" value={`${mdCreated}/${md.length}`} bar={pct(mdCreated, md.length)} sub={`${md.length - mdCreated} planned`} />
         <Kpi label="Tests T1–T12 done" value={`${tests.filter((t) => t.task?.statut === "fait").length}/12`} bar={pct(tests.filter((t) => t.task?.statut === "fait").length, 12)} />
       </div>
+
+      <DeliverablesCard docs={docs} onOpenDoc={onOpenDoc} onOpenDocuments={() => onOpenView("documents")} />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5 lg:grid-cols-2">
         <Card title="Progress by phase" action={<button type="button" className="btn-plain h-7 min-h-0 px-1 text-[13px]" onClick={() => onOpenView("planning")}>Planning</button>}>
