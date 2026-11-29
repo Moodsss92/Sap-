@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 
 export interface Segment<T extends string> {
   value: T;
@@ -27,6 +27,11 @@ export function SegmentedControl<T extends string>({
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const idx = segments.findIndex((s) => s.value === value);
+
+  // Barre défilante : garde le segment actif visible (ex. « Documents » sur téléphone)
+  useEffect(() => {
+    if (scroll) refs.current[idx]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [scroll, idx]);
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;

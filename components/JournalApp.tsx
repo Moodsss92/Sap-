@@ -24,6 +24,8 @@ import { PlanningView } from "./planning/PlanningView";
 import { OverviewView } from "./overview/OverviewView";
 import { GalleryView } from "./GalleryView";
 import { PrintView } from "./PrintView";
+import { DocumentsView } from "./documents/DocumentsView";
+import { useDocuments } from "@/hooks/useDocuments";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { useMasterData } from "@/hooks/useMasterData";
 import { usePlanTasks } from "@/hooks/usePlanTasks";
@@ -35,15 +37,16 @@ import { useToast } from "./ui/Toast";
 
 type Progress = { done: number; total: number } | null;
 
-type View = "overview" | "journal" | "planning" | "master-data" | "gallery" | "print";
+type View = "overview" | "journal" | "planning" | "master-data" | "documents" | "gallery" | "print";
 const VIEWS: { value: View; label: string }[] = [
   { value: "overview", label: "Overview" },
   { value: "journal", label: "Journal" },
   { value: "planning", label: "Planning" },
   { value: "master-data", label: "Master data" },
+  { value: "documents", label: "Documents" },
   { value: "gallery", label: "Gallery" },
 ];
-const ALL_VIEWS: View[] = ["overview", "journal", "planning", "master-data", "gallery", "print"];
+const ALL_VIEWS: View[] = ["overview", "journal", "planning", "master-data", "documents", "gallery", "print"];
 /** Vue depuis l'URL (?view=…) ; sans paramètre : Overview. */
 function viewFromUrl(): View {
   const v = new URLSearchParams(window.location.search).get("view") as View | null;
@@ -74,6 +77,8 @@ export function JournalApp() {
   const journal = useJournal(!!me);
   const md = useMasterData(!!me);
   const plan = usePlanTasks(!!me);
+  const documents = useDocuments(!!me, me?.name);
+  const [openDocId, setOpenDocId] = useState<string | null>(null);
 
   // ---------- Vue active : Journal | Planning | Master data (reflétée dans l'URL ?view=) ----------
   const [view, setViewState] = useState<View>("overview");
@@ -666,10 +671,10 @@ export function JournalApp() {
                 aria-label={journal.live ? "Synced in real time" : "Connecting to real time"}
               />
             </div>
-            <nav aria-label="Views" className="hidden w-[620px] shrink-0 lg:block">
+            <nav aria-label="Views" className="hidden w-[720px] shrink-0 xl:block">
               <SegmentedControl label="View" value={view === "print" ? "journal" : view} onChange={changeView} segments={VIEWS} />
             </nav>
-            <div className="hidden flex-1 lg:block" />
+            <div className="hidden flex-1 xl:block" />
             <div className="flex shrink-0 items-center justify-end gap-0.5">
               {view === "journal" && (
                 <>
@@ -697,7 +702,7 @@ export function JournalApp() {
             </div>
           </div>
           {/* Onglets sur leur propre ligne en dessous de 1024 px (défilement horizontal) */}
-          <nav aria-label="Views" className="pb-2 lg:hidden">
+          <nav aria-label="Views" className="pb-2 xl:hidden">
             <SegmentedControl label="View" value={view === "print" ? "journal" : view} onChange={changeView} segments={VIEWS} scroll />
           </nav>
           {view === "journal" && (
@@ -726,6 +731,23 @@ export function JournalApp() {
             nameOf={nameOf}
             onOpenStep={openStep}
             onOpenView={changeView}
+            docs={documents.docs}
+            onOpenDoc={(id) => {
+              setOpenDocId(id);
+              changeView("documents");
+            }}
+          />
+        </div>
+      )}
+      {view === "documents" && (
+        <div className="px-4 pt-4 sm:px-6 sm:pt-5">
+          <DocumentsView
+            documents={documents}
+            me={me.name as MemberName}
+            nameOf={nameOf}
+            confirm={confirm}
+            openDocId={openDocId}
+            onOpenDoc={setOpenDocId}
           />
         </div>
       )}
