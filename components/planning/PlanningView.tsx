@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { usePlanTasks } from "@/hooks/usePlanTasks";
+import type { usePlanTasks } from "@/hooks/usePlanTasks";
 import {
   PLAN_STATUTS,
   PLAN_STATUT_LABEL,
@@ -29,13 +29,15 @@ const PENDING_KEY = "sapjournal.pendingPhases";
 export function PlanningView({
   me,
   confirm,
+  plan,
 }: {
   me: string;
   confirm: (o: AlertOptions) => Promise<boolean>;
+  /** Tâches et mutations, partagées avec l'Overview (un seul abonnement Realtime). */
+  plan: ReturnType<typeof usePlanTasks>;
 }) {
   const toast = useToast();
-  const { tasks, loading, error, addTask, updateTask, deleteTask, renamePhase, deletePhase, reorderPhase } =
-    usePlanTasks(true);
+  const { tasks, loading, error, addTask, updateTask, deleteTask, renamePhase, deletePhase, reorderPhase } = plan;
 
   const [resp, setResp] = useState("");
   const [statut, setStatut] = useState<PlanStatut | "">("");

@@ -15,7 +15,7 @@ import { TaskRow } from "./TaskRow";
 
 const PHASE_BADGE: Record<PlanStatut, string> = {
   fait: "bg-green/15 text-green",
-  encours: "bg-blue/15 text-blue",
+  encours: "bg-orange/15 text-orange",
   afaire: "bg-gray/20 text-label3",
 };
 

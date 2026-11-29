@@ -6,8 +6,8 @@ const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./hooks/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      // App utilisée sur PC : la vue « split » (liste + fiche côte à côte) est toujours active.
-      screens: { split: "0px" },
+      // Liste + fiche côte à côte à partir de 860 px ; en dessous, une colonne.
+      screens: { split: "860px" },
       colors: {
         bg: v("bg"),
         card: v("card"),

@@ -10,11 +10,17 @@ export function Lightbox({
   index,
   onIndex,
   onClose,
+  describe,
+  onOpenStep,
 }: {
   captures: Capture[];
   index: number | null;
   onIndex: (i: number) => void;
   onClose: () => void;
+  /** Ligne d'information sous la légende (titre et T-code de l'étape, par exemple). */
+  describe?: (c: Capture) => string | undefined;
+  /** Bouton « Open step » (galerie). */
+  onOpenStep?: (stepId: string) => void;
 }) {
   const n = captures.length;
 
@@ -44,10 +50,23 @@ export function Lightbox({
   return (
     <div className="anim-fade fixed inset-0 z-[55] flex flex-col bg-black/95 text-white" role="dialog" aria-modal="true" aria-label="Screenshot enlarged">
       <div className="flex items-center justify-between gap-2 px-3 pt-[max(env(safe-area-inset-top),8px)]">
-        <p className="truncate px-2 text-[15px]">
-          Screenshot {index + 1}/{n}
-          {c.legende ? ` · ${c.legende}` : ""}
-        </p>
+        <div className="min-w-0 px-2">
+          <p className="truncate text-[15px]">
+            Screenshot {index + 1}/{n}
+            {c.legende ? ` · ${c.legende}` : ""}
+          </p>
+          {describe?.(c) && <p className="truncate text-[13px] text-white/70">{describe(c)}</p>}
+        </div>
+        <span className="flex-1" />
+        {onOpenStep && (
+          <button
+            type="button"
+            onClick={() => onOpenStep(c.step_id)}
+            className="mr-2 h-9 shrink-0 rounded-full bg-white/15 px-4 text-[14px] font-semibold"
+          >
+            Open step
+          </button>
+        )}
         <button type="button" onClick={onClose} aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10">
           <Icon name="close" />
         </button>

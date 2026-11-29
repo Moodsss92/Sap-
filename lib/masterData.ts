@@ -123,3 +123,50 @@ export function mdToText(rows: MasterData[]): string {
   }
   return out.join("\n").trim() + "\n";
 }
+
+/**
+ * CSV (séparateur « ; » pour Excel en Europe, BOM UTF-8 pour les accents).
+ * `stepLabel` donne le libellé de la fiche du Journal liée.
+ */
+export function mdToCsv(rows: MasterData[], stepLabel: (id: string) => string | undefined): string {
+  const esc = (v: string) => (/[;"\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  const header = ["Type", "Key", "Name", "Copied from", "Linked to", "T-code", "Created by", "Status", "Note", "Journal step"];
+  const sorted = rows.slice().sort((a, b) => {
+    const ta = MD_TYPE_ORDER.get(a.type) ?? 999;
+    const tb = MD_TYPE_ORDER.get(b.type) ?? 999;
+    return ta - tb || compareMd(a, b);
+  });
+  const lines = sorted.map((r) =>
+    [
+      mdTypeLabel(r.type),
+      r.cle,
+      r.nom,
+      r.ref,
+      r.lien,
+      r.tcode,
+      r.resp,
+      MD_ETAT_LABEL[r.etat],
+      r.remarque,
+      r.step_id ? stepLabel(r.step_id) ?? "" : "",
+    ]
+      .map((v) => esc(v ?? ""))
+      .join(";"),
+  );
+  return "﻿" + [header.join(";"), ...lines].join("\r\n") + "\r\n";
+}
+
+export function downloadText(text: string, filename: string, type = "text/csv;charset=utf-8") {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+export function csvName(label: string): string {
+  const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `sap-philo-master-data-${slug}-${new Date().toISOString().slice(0, 10)}.csv`;
+}

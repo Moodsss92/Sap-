@@ -33,6 +33,8 @@ export function blockLabel(b: Pick<Block, "num" | "name">): string {
 export interface Step {
   id: string;
   block_id: string | null;
+  /** Tâche du Planning liée (facultatif). */
+  plan_task_id: string | null;
   num: string;
   bloc: string;
   titre: string;
@@ -53,7 +55,7 @@ export interface Step {
 /** Champs éditables d'une étape (formulaire). */
 export type StepFields = Pick<
   Step,
-  "block_id" | "num" | "bloc" | "titre" | "tcode" | "chemin" | "action" | "valeurs" | "controle" | "remarque" | "resp" | "statut"
+  "block_id" | "plan_task_id" | "num" | "bloc" | "titre" | "tcode" | "chemin" | "action" | "valeurs" | "controle" | "remarque" | "resp" | "statut"
 >;
 
 export interface Capture {
@@ -86,6 +88,7 @@ export interface AnalyzeResult {
 
 export const EMPTY_FIELDS: StepFields = {
   block_id: null,
+  plan_task_id: null,
   num: "",
   bloc: "",
   titre: "",

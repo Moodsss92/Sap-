@@ -2,7 +2,7 @@ import { STATUT_LABEL, type Statut } from "@/lib/types";
 
 export const STATUT_STYLE: Record<Statut, { dot: string; pill: string; text: string }> = {
   fait: { dot: "bg-green", pill: "bg-green/15 text-green", text: "text-green" },
-  encours: { dot: "bg-blue", pill: "bg-blue/15 text-blue", text: "text-blue" },
+  encours: { dot: "bg-orange", pill: "bg-orange/15 text-orange", text: "text-orange" },
   probleme: { dot: "bg-red", pill: "bg-red/15 text-red", text: "text-red" },
   afaire: { dot: "bg-gray", pill: "bg-gray/20 text-label3", text: "text-label3" },
 };

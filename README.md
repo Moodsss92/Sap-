@@ -10,6 +10,19 @@ L'interface est en **anglais**. Chaque étape tient en **4 champs** : titre, T-c
 
 ## Fonctionnalités
 
+### Overview (vue par défaut)
+- Tuiles KPI : avancement du planning, tâches done / in progress / to do, étapes du Journal faites, nombre de captures, master data créées vs prévues, tests T1–T12.
+- Avancement par phase (A, B, C, D, E1, F, E2, G, H, I, Tests) et par responsable, liste des éléments ouverts (filtrable par responsable), statut des tests T1–T12.
+- Schéma de la chaîne des transferts intercompany (SVG en ligne) : C2NL (Breda P2BR, Delft P2DE) et C2BE (Brussels P2BX, Antwerp P2AN), flux D1, A1, B1.
+- Activité récente : les 15 dernières modifications (Journal, Planning, Master data, captures) avec l'utilisateur et l'heure. Elle reflète la dernière modification de chaque élément ; les suppressions n'y apparaissent pas.
+
+### Gallery
+- Toutes les captures en grille, filtres par bloc, responsable et étape ; lightbox avec légende, titre de l'étape et T-code, navigation ← →, bouton « Open step ».
+
+### Print (documentation)
+- Bouton **Print** (Overview, Journal) : documentation par bloc ou par personne, étapes et captures dans l'ordre, légendes ; « Print / Save as PDF » (la barre de navigation est masquée à l'impression).
+
+
 En haut de l'app, un segmented control passe d'une vue à l'autre : **Journal | Planning | Master data**. La vue active est dans l'URL (`?view=planning`, `?view=master-data`). Si le Journal a des modifications non enregistrées, l'alerte habituelle s'affiche avant de changer de vue.
 
 ### Planning (le plan à suivre)
@@ -25,9 +38,11 @@ En haut de l'app, un segmented control passe d'une vue à l'autre : **Journal | 
 - Carte d'en-tête : **+ Add master data**, recherche, filtre All / Created / Planned, **Copy as text**, chips par type avec compteur (seulement les types qui ont des données).
 - Une carte par type, dans l'ordre de la liste des types, avec un tableau : Key (vide = « to be defined »), Name / description (+ note), Copied from, Linked to, T-code, Created by, Status, Edit. Tri : créées d'abord, puis par clé.
 - Fenêtre Ajouter / Modifier : **doublon refusé** (« Plant 2BRE already exists », même clé non vide pour le même type, insensible à la casse ; aussi garanti en base par un index unique partiel), **Mark as created** sur une donnée prévue (demande d'abord la clé ; « Created by » devient l'utilisateur), suppression avec confirmation.
+- Export **CSV** par type et pour tout le registre (séparateur « ; », compatible Excel).
 - Lien avec le Journal : chaque fiche affiche ses master data liées et propose **Record created data** (pré-rempli avec le T-code de la fiche et l'utilisateur) ; depuis le registre, un clic sur « Journal: … » ouvre la fiche.
 
 ### Journal
+- Lien facultatif vers une tâche du Planning (champ « Planning task ») ; la fiche affiche le statut de la tâche liée.
 
 - **Accès direct, sans e-mail ni mot de passe** : on ouvre le site et on choisit son nom (« Qui es-tu ? »). Chaque navigateur reçoit une session anonyme Supabase, gardée ensuite ; le nom se change avec « Changer ».
 - **Un espace par personne** + « Tout le journal », dans un segmented control collé en haut.
@@ -41,7 +56,7 @@ En haut de l'app, un segmented control passe d'une vue à l'autre : **Journal | 
   - **Captures de l'équipe (ZIP)** : un dossier par bloc (`01 - Company codes et FI/`), un sous-dossier par étape (`1.4 - OBY6 - Paramètres globaux/`), avec les captures numérotées et légendées et un `fiche.txt`. Un `00 - LISEZMOI.txt` résume l'assemblage et contient le journal complet.
   - **Vue actuelle en Word** et **copie en texte** : seulement l'onglet et les filtres en cours.
 - Synchronisation **temps réel** (Supabase Realtime) et mode sombre automatique.
-- **Pensée pour PC** : liste et fiche toujours côte à côte (largeur minimale 1100 px, jusqu'à 1600 px), texte compact, fenêtres de dialogue centrées.
+- **Responsive** jusqu'à la largeur d'un téléphone (liste + fiche côte à côte à partir de 860 px), mode clair / sombre, navigation collée en haut. Couleurs de statut : vert = fait, ambre = en cours, gris = à faire.
 
 ## Structure
 
@@ -59,6 +74,8 @@ En haut de l'app, un segmented control passe d'une vue à l'autre : **Journal | 
 │   ├── PersonTabs.tsx, WhoAreYouSheet.tsx, HelpBanner.tsx, ExportSheet.tsx
 │   ├── planning/                    PlanningView, PhaseCard, TaskRow, TaskModal, PhaseNameModal
 │   ├── masterdata/                  MasterDataView, MdTable, MdModal
+│   ├── overview/                    OverviewView, ProcessChain (SVG)
+│   ├── GalleryView.tsx, PrintView.tsx
 │   └── ui/                          SegmentedControl, BottomSheet, Alert, Toast, Badges/Icônes
 ├── hooks/                           useSession, useMembers, useJournal, usePlanTasks, useMasterData (Realtime), useSignedUrl, useImageDrop
 ├── lib/
@@ -76,6 +93,7 @@ En haut de l'app, un segmented control passe d'une vue à l'autre : **Journal | 
     ├── migrations/0001_init.sql     Tables, RLS, bucket « captures », Realtime
     ├── migrations/0002_blocks.sql   Blocs créés par l'équipe (numérotation automatique)
     ├── migrations/0003_planning_master_data.sql  Tables plan_tasks et master_data, RLS, Realtime, index unique partiel
+    ├── migrations/0004_step_plan_link.sql  Colonne steps.plan_task_id (lien Journal ↔ Planning, nullable)
     ├── seed_master_data.sql         Registre Master data pré-rempli (40 objets)
     ├── seed_planning_team2_guide.sql  Planning pré-rempli depuis le Team 2 guide (94 tâches)
     └── seed.sql                     Étapes 1.1 à 1.7 (facultatif)
@@ -92,7 +110,7 @@ npm i
 ### 2. Projet Supabase
 
 1. Crée un projet sur [supabase.com](https://supabase.com).
-2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_init.sql`, `0002_blocks.sql` et `0003_planning_master_data.sql`, puis `supabase/seed_master_data.sql` et `supabase/seed_planning_team2_guide.sql` (une seule fois chacun). Ce script crée :
+2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_init.sql`, `0002_blocks.sql`, `0003_planning_master_data.sql` et `0004_step_plan_link.sql`, puis `supabase/seed_master_data.sql` et `supabase/seed_planning_team2_guide.sql` (une seule fois chacun). Ce script crée :
    - les tables `members`, `steps` et `captures` ;
    - les policies RLS : tout membre connecté peut tout lire et tout modifier ;
    - le bucket **privé** `captures` et ses policies ;
