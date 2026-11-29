@@ -50,3 +50,11 @@ insert into public.master_data (type, cle, nom, ref, lien, tcode, resp, etat, re
 ('BOM', '', 'BOM LED TV',                       '', 'Breda + Brussels', 'CS01', '', 'prevu', '1 LED screen + 1 remote + 1 TV standard + 2 speakers + 1 box imprimée'),
 ('BOM', '', 'BOM Soundbar',                     '', 'Breda',            'CS01', '', 'prevu', '1 casing + 4 speakers'),
 ('BOM', '', 'BOM Box imprimée (sous-traitance)', '', 'Breda + Brussels', 'CS01', '', 'prevu', '1 box vierge');
+
+-- Ajout : cost centres du Team 2 guide (étape A7 · KS01), prévus
+insert into public.master_data (type, cle, nom, ref, lien, tcode, resp, etat, remarque) values
+('Cost center', 'C2BRFAC', 'T2 Breda factory',    '', 'C2NL · profit centre C2PCNL · plant P2BR', 'KS01', '', 'prevu', 'Valid from 01.11.2026 · category and hierarchy area as for 1010 · OKB9 default for 51950000 / 65008500 in C2NL'),
+('Cost center', 'C2DEFAC', 'T2 Delft factory',    '', 'C2NL · profit centre C2PCNL · plant P2DE', 'KS01', '', 'prevu', 'Valid from 01.11.2026 · category and hierarchy area as for 1010'),
+('Cost center', 'C2HQADM', 'T2 HQ admin',         '', 'C2NL · profit centre C2PCNL',             'KS01', '', 'prevu', 'Valid from 01.11.2026 · used by test T11 (consumables)'),
+('Cost center', 'C2BXFAC', 'T2 Brussels factory', '', 'C2BE · profit centre C2PCBE · plant P2BX', 'KS01', '', 'prevu', 'Valid from 01.11.2026 · OKB9 default for 51950000 / 65008500 in C2BE'),
+('Cost center', 'C2ANFAC', 'T2 Antwerp factory',  '', 'C2BE · profit centre C2PCBE · plant P2AN', 'KS01', '', 'prevu', 'Valid from 01.11.2026 · category and hierarchy area as for 1010');

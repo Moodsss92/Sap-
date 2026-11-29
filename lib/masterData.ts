@@ -14,6 +14,7 @@ export const MD_TYPE_GROUPS: { group: string; types: { value: string; label: str
     types: [
       "Company code", "Plant", "Storage location", "Purchasing org", "Purchasing group", "Sales org",
       "Distribution channel", "Division", "Sales area", "Shipping point", "Controlling area", "Profit center",
+      "Cost center",
     ].map((v) => ({ value: v, label: v })),
   },
   { group: "Settings", types: ["Number range", "BP grouping"].map((v) => ({ value: v, label: v })) },
