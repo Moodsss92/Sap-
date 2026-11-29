@@ -23,7 +23,7 @@ import { STATUT_LABEL, type Capture, type ComposedDoc, type Step } from "./types
 
 const MAX_WIDTH = 600;
 const GREY = "6E6E73";
-const STATUT_COLOR: Record<Step["statut"], string> = { fait: "34C759", encours: "007AFF", probleme: "FF3B30", afaire: "8E8E93" };
+const STATUT_COLOR: Record<Step["statut"], string> = { fait: "34C759", encours: "FF9500", probleme: "FF3B30", afaire: "8E8E93" };
 
 type DocxImage = { data: ArrayBuffer; type: "png" | "jpg" | "gif"; width: number; height: number };
 type Block = Paragraph | Table;

@@ -21,8 +21,12 @@ import { WhoAreYouSheet } from "./WhoAreYouSheet";
 import { MasterDataView } from "./masterdata/MasterDataView";
 import { MdModal, type MdModalState } from "./masterdata/MdModal";
 import { PlanningView } from "./planning/PlanningView";
+import { OverviewView } from "./overview/OverviewView";
+import { GalleryView } from "./GalleryView";
+import { PrintView } from "./PrintView";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { useMasterData } from "@/hooks/useMasterData";
+import { usePlanTasks } from "@/hooks/usePlanTasks";
 import { mdTypeLabel, type MasterData, type MasterDataFields } from "@/lib/masterData";
 import { BlockNameSheet } from "./BlockNameSheet";
 import { Alert, type AlertOptions } from "./ui/Alert";
@@ -31,15 +35,19 @@ import { useToast } from "./ui/Toast";
 
 type Progress = { done: number; total: number } | null;
 
-type View = "journal" | "planning" | "master-data";
+type View = "overview" | "journal" | "planning" | "master-data" | "gallery" | "print";
 const VIEWS: { value: View; label: string }[] = [
+  { value: "overview", label: "Overview" },
   { value: "journal", label: "Journal" },
   { value: "planning", label: "Planning" },
   { value: "master-data", label: "Master data" },
+  { value: "gallery", label: "Gallery" },
 ];
+const ALL_VIEWS: View[] = ["overview", "journal", "planning", "master-data", "gallery", "print"];
+/** Vue depuis l'URL (?view=…) ; sans paramètre : Overview. */
 function viewFromUrl(): View {
-  const v = new URLSearchParams(window.location.search).get("view");
-  return v === "planning" || v === "master-data" ? v : "journal";
+  const v = new URLSearchParams(window.location.search).get("view") as View | null;
+  return v && ALL_VIEWS.includes(v) ? v : "overview";
 }
 
 function matchesQuery(s: Step, q: string): boolean {
@@ -55,8 +63,8 @@ function matchesQuery(s: Step, q: string): boolean {
 }
 
 function stepFields(s: Step): StepFields {
-  const { block_id, num, bloc, titre, tcode, chemin, action, valeurs, controle, remarque, resp, statut } = s;
-  return { block_id, num, bloc, titre, tcode, chemin, action, valeurs, controle, remarque, resp, statut };
+  const { block_id, plan_task_id, num, bloc, titre, tcode, chemin, action, valeurs, controle, remarque, resp, statut } = s;
+  return { block_id, plan_task_id: plan_task_id ?? null, num, bloc, titre, tcode, chemin, action, valeurs, controle, remarque, resp, statut };
 }
 
 export function JournalApp() {
@@ -65,9 +73,10 @@ export function JournalApp() {
   const { me, loaded: membersLoaded, chooseName, nameOf } = useMembers(user?.id);
   const journal = useJournal(!!me);
   const md = useMasterData(!!me);
+  const plan = usePlanTasks(!!me);
 
   // ---------- Vue active : Journal | Planning | Master data (reflétée dans l'URL ?view=) ----------
-  const [view, setViewState] = useState<View>("journal");
+  const [view, setViewState] = useState<View>("overview");
   useEffect(() => {
     const read = () => setViewState(viewFromUrl());
     read();
@@ -553,8 +562,8 @@ export function JournalApp() {
     if (!(await leaveForm())) return; // alerte existante si le Journal a des modifications non enregistrées
     setViewState(v);
     const url = new URL(window.location.href);
-    if (v === "journal") url.searchParams.delete("view");
-    else url.searchParams.set("view", v);
+    url.search = "";
+    if (v !== "overview") url.searchParams.set("view", v);
     window.history.pushState(null, "", url);
     window.scrollTo(0, 0);
   };
@@ -646,8 +655,8 @@ export function JournalApp() {
 
   return (
     <div className="min-h-screen">
-      <header ref={headerRef} className="glass hairline-b sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto max-w-[1600px] px-6">
+      <header ref={headerRef} className="no-print glass hairline-b sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-6">
           <div className="flex min-h-[52px] items-center gap-x-3 py-1.5">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <h1 className="truncate text-[20px] font-bold tracking-tight">SAP Log</h1>
@@ -657,10 +666,10 @@ export function JournalApp() {
                 aria-label={journal.live ? "Synced in real time" : "Connecting to real time"}
               />
             </div>
-            <div className="w-[380px] shrink-0">
-              <SegmentedControl label="View" value={view} onChange={changeView} segments={VIEWS} />
-            </div>
-            <div className="flex-1" />
+            <nav aria-label="Views" className="hidden w-[620px] shrink-0 lg:block">
+              <SegmentedControl label="View" value={view === "print" ? "journal" : view} onChange={changeView} segments={VIEWS} />
+            </nav>
+            <div className="hidden flex-1 lg:block" />
             <div className="flex shrink-0 items-center justify-end gap-0.5">
               {view === "journal" && (
                 <>
@@ -675,12 +684,22 @@ export function JournalApp() {
                 </>
               )}
               <span className="mx-1 hidden h-5 w-[0.5px] bg-sep sm:block" aria-hidden />
+              {(view === "journal" || view === "overview") && (
+                <button type="button" onClick={() => changeView("print")} aria-label="Print documentation" className="btn-plain px-2 text-[15px]">
+                  <Icon name="doc" className="h-[18px] w-[18px]" />
+                  <span className="hidden sm:inline">Print</span>
+                </button>
+              )}
               <span className="hidden text-[15px] text-label3 sm:inline">{me.name}</span>
               <button type="button" onClick={() => setWhoOpen(true)} aria-label={`Change name (currently ${me.name})`} className="btn-plain px-2 text-[15px]">
                 Change
               </button>
             </div>
           </div>
+          {/* Onglets sur leur propre ligne en dessous de 1024 px (défilement horizontal) */}
+          <nav aria-label="Views" className="pb-2 lg:hidden">
+            <SegmentedControl label="View" value={view === "print" ? "journal" : view} onChange={changeView} segments={VIEWS} scroll />
+          </nav>
           {view === "journal" && (
           <div className="pb-2.5">
             <PersonTabs
@@ -697,13 +716,36 @@ export function JournalApp() {
         </div>
       </header>
 
+      {view === "overview" && (
+        <div className="px-4 pt-4 sm:px-6 sm:pt-5">
+          <OverviewView
+            steps={steps}
+            captures={journal.captures}
+            tasks={plan.tasks}
+            md={md.rows}
+            nameOf={nameOf}
+            onOpenStep={openStep}
+            onOpenView={changeView}
+          />
+        </div>
+      )}
+      {view === "gallery" && (
+        <div className="px-4 pt-4 sm:px-6 sm:pt-5">
+          <GalleryView steps={steps} captures={journal.captures} blocks={blocks} onOpenStep={openStep} />
+        </div>
+      )}
+      {view === "print" && (
+        <div className="px-4 pt-4 sm:px-6 sm:pt-5 print:p-0">
+          <PrintView steps={steps} capturesByStep={capturesByStep} blocks={blocks} me={me.name} onBack={() => changeView("journal")} />
+        </div>
+      )}
       {view === "planning" && (
-        <div className="px-6 pt-5">
-          <PlanningView me={me.name} confirm={confirm} />
+        <div className="px-4 pt-4 sm:px-6 sm:pt-5">
+          <PlanningView me={me.name} confirm={confirm} plan={plan} />
         </div>
       )}
       {view === "master-data" && (
-        <div className="px-6 pt-5">
+        <div className="px-4 pt-4 sm:px-6 sm:pt-5">
           <MasterDataView
             rows={md.rows}
             loading={md.loading}
@@ -717,7 +759,7 @@ export function JournalApp() {
       )}
 
       {view === "journal" && (
-      <main className="mx-auto grid max-w-[1600px] grid-cols-[minmax(400px,480px)_minmax(0,1fr)] gap-8 px-6 pt-5">
+      <main className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-4 sm:px-6 split:grid-cols-[minmax(320px,440px)_minmax(0,1fr)] split:gap-8 split:pt-5">
         <aside
           aria-label="Step list"
           className={`${showRight ? "hidden split:block" : ""} split:sticky split:top-[calc(var(--header-h,120px)+16px)] split:max-h-[calc(100vh-var(--header-h,120px)-16px)] split:overflow-y-auto split:pb-8 scroll-thin`}
@@ -766,6 +808,7 @@ export function JournalApp() {
               ref={formRef}
               init={form}
               blocks={blocks}
+              planTasks={plan.tasks}
               onNewBlock={askNewBlock}
               onSave={onSave}
               onCancel={cancelForm}
@@ -798,6 +841,8 @@ export function JournalApp() {
               authorName={nameOf(selected.author_id)}
               updaterName={nameOf(selected.updated_by)}
               linkedMd={md.rows.filter((r) => r.step_id === selected.id)}
+              linkedTask={plan.tasks.find((t) => t.id === selected.plan_task_id)}
+              onOpenPlanning={() => changeView("planning")}
               onAddMd={() =>
                 setMdModal({ defaults: { tcode: selected.tcode, resp: me.name, step_id: selected.id, etat: "cree" } })
               }

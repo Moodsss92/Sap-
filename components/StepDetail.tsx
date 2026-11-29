@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { MD_ETAT_LABEL, mdTypeLabel, type MasterData } from "@/lib/masterData";
+import { PLAN_STATUT_LABEL, type PlanTask } from "@/lib/planning";
 import { STATUTS, type Capture, type Statut, type Step } from "@/lib/types";
 import { AddCapturesZone } from "./AddCapturesZone";
 import { CaptureImage } from "./CaptureImage";
@@ -40,6 +41,8 @@ export function StepDetail({
   authorName,
   updaterName,
   linkedMd,
+  linkedTask,
+  onOpenPlanning,
   onAddMd,
   onEditMd,
 }: {
@@ -60,6 +63,8 @@ export function StepDetail({
   authorName?: string;
   updaterName?: string;
   linkedMd: MasterData[];
+  linkedTask?: PlanTask;
+  onOpenPlanning: () => void;
   onAddMd: () => void;
   onEditMd: (row: MasterData) => void;
 }) {
@@ -112,6 +117,25 @@ export function StepDetail({
       {/* Les 4 champs de la fiche, façon Réglages */}
       <dl className="card inset-list mb-5 overflow-hidden">
         <Row label="Block">{step.bloc ? `Block ${step.bloc}` : <span className="text-label3">Not in a block (edit to choose one)</span>}</Row>
+        {linkedTask && (
+          <Row label="Planning task">
+            <button type="button" onClick={onOpenPlanning} className="flex w-full items-center gap-2 text-left hover:underline">
+              <span
+                className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
+                  linkedTask.statut === "fait"
+                    ? "bg-green/15 text-green"
+                    : linkedTask.statut === "encours"
+                      ? "bg-orange/15 text-orange"
+                      : "bg-gray/20 text-label3"
+                }`}
+              >
+                {PLAN_STATUT_LABEL[linkedTask.statut]}
+              </span>
+              <span className="min-w-0 flex-1 truncate">{linkedTask.titre}</span>
+              <span className="shrink-0 text-[13px] text-label3">{linkedTask.resp || "—"}</span>
+            </button>
+          </Row>
+        )}
         <Row label="T-code">{step.tcode ? <span className="font-mono font-semibold">{step.tcode}</span> : "—"}</Row>
         <Row label="Path">
           {step.chemin ? <span className="font-mono text-[14px] text-blue">{step.chemin}</span> : "—"}

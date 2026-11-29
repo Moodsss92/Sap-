@@ -13,7 +13,7 @@ import {
 import { Icon } from "../ui/Badges";
 import { SegmentedControl } from "../ui/SegmentedControl";
 
-const STATUT_TINT: Record<PlanStatut, string> = { afaire: "text-label", encours: "text-blue", fait: "text-green" };
+const STATUT_TINT: Record<PlanStatut, string> = { afaire: "text-label", encours: "text-orange", fait: "text-green" };
 
 /** Une tâche du planning : type, titre, statut en un clic, responsable, modifier, ↑ ↓. */
 export function TaskRow({
@@ -42,7 +42,7 @@ export function TaskRow({
   return (
     <li
       id={`task-${task.id}`}
-      className={`flex items-start gap-3 px-4 py-2.5 transition-colors duration-700 ${highlighted ? "bg-blue/15" : ""}`}
+      className={`flex flex-wrap items-start gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap transition-colors duration-700 ${highlighted ? "bg-blue/15" : ""}`}
     >
       {showReorder && (
         <span className="flex shrink-0 flex-col">
@@ -81,7 +81,8 @@ export function TaskRow({
           <p className={`text-[12.5px] text-label3 ${open ? "mt-1 whitespace-pre-wrap leading-relaxed" : "truncate"}`}>{task.detail}</p>
         )}
       </button>
-      <div className="w-[270px] shrink-0">
+      <div className="flex w-full items-center gap-2 sm:contents">
+      <div className="min-w-0 flex-1 sm:w-[270px] sm:flex-none sm:shrink-0">
         <SegmentedControl
           label={`Status of ${task.titre}`}
           size="sm"
@@ -109,6 +110,7 @@ export function TaskRow({
       <button type="button" onClick={onEdit} className="btn-plain h-8 min-h-0 shrink-0 px-2 text-[13px]">
         Edit
       </button>
+      </div>
     </li>
   );
 }

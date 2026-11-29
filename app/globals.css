@@ -50,8 +50,6 @@ body {
 body {
   font-size: 15px;
   line-height: 1.4;
-  /* App pensée pour PC : en dessous, on fait défiler plutôt que d'empiler */
-  min-width: 1100px;
 }
 
 /* Focus visible (accessibilité clavier) */
@@ -143,4 +141,24 @@ body {
 
 .scroll-thin {
   scrollbar-width: thin;
+}
+
+/* ---------- Impression (vue Print → « Enregistrer en PDF ») ---------- */
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: 255 255 255;
+    --card: 255 255 255;
+    --card2: 242 242 247;
+    --label: 0 0 0;
+    --label3: 99 99 102;
+    --sep: 210 210 215;
+  }
+  html, body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .print-step { break-inside: avoid-page; }
+  .print-shot { break-inside: avoid; }
+  .print-break { break-before: page; }
+  .card { box-shadow: none !important; }
+  @page { margin: 14mm; }
 }

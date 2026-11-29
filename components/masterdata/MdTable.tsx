@@ -17,8 +17,52 @@ export function MdTable({
 }) {
   const sorted = rows.slice().sort(compareMd);
   const th = "px-3 py-2 text-left text-[12px] font-semibold uppercase tracking-wide text-label3";
+  const badge = (r: MasterData) => (
+    <span
+      className={`inline-block shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
+        r.etat === "cree" ? "bg-green/15 text-green" : "bg-gray/20 text-label3"
+      }`}
+    >
+      {MD_ETAT_LABEL[r.etat]}
+    </span>
+  );
   return (
-    <table className="w-full table-fixed border-collapse">
+    <>
+    {/* Téléphone : cartes empilées */}
+    <ul className="inset-list hairline-t md:hidden">
+      {sorted.map((r) => {
+        const step = r.step_id ? stepLabel(r.step_id) : undefined;
+        return (
+          <li key={r.id} className="px-4 py-3">
+            <div className="flex items-center gap-2">
+              {r.cle ? (
+                <span className="font-mono text-[14px] font-semibold text-blue">{r.cle}</span>
+              ) : (
+                <span className="text-[13px] italic text-label3">to be defined</span>
+              )}
+              <span className="min-w-0 flex-1 truncate text-[14px]">{r.nom}</span>
+              {badge(r)}
+            </div>
+            <p className="mt-1 text-[12.5px] text-label3">
+              {[r.ref && `Copied from ${r.ref}`, r.lien && `Linked to ${r.lien}`, r.tcode, r.resp && `by ${r.resp}`].filter(Boolean).join(" · ") || "—"}
+            </p>
+            {r.remarque && <p className="mt-0.5 text-[12.5px] text-label3">{r.remarque}</p>}
+            <div className="mt-1 flex items-center gap-3">
+              {step && r.step_id && (
+                <button type="button" onClick={() => onOpenStep(r.step_id!)} className="min-w-0 flex-1 truncate text-left text-[12.5px] text-blue">
+                  Journal: {step}
+                </button>
+              )}
+              <span className="flex-1" />
+              <button type="button" onClick={() => onEdit(r)} className="btn-plain h-7 min-h-0 px-1 text-[13px]">
+                Edit
+              </button>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    <table className="hidden w-full table-fixed border-collapse md:table">
       <thead className="hairline-b">
         <tr>
           <th className={`${th} w-[130px] pl-4`}>Key</th>
@@ -77,5 +121,6 @@ export function MdTable({
         })}
       </tbody>
     </table>
+    </>
   );
 }

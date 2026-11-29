@@ -13,6 +13,7 @@ import {
 import { removeFiles, uploadCaptures } from "@/lib/storage";
 import { lookupTcode, normalizeTcode } from "@/lib/tcodes";
 import { type Block, type DraftCapture, type StepFields } from "@/lib/types";
+import { comparePhases, type PlanTask } from "@/lib/planning";
 import { AddCapturesZone } from "./AddCapturesZone";
 import { CaptureImage } from "./CaptureImage";
 import { Icon } from "./ui/Badges";
@@ -61,13 +62,15 @@ export const StepForm = forwardRef<
   {
     init: FormInit;
     blocks: Block[];
+    /** Tâches du Planning, pour le lien facultatif. */
+    planTasks: PlanTask[];
     /** Ouvre la création d'un bloc ; renvoie le bloc créé (ou null si annulé). */
     onNewBlock: () => Promise<Block | null>;
     onSave: (id: string, fields: StepFields, drafts: DraftCapture[], isNew: boolean) => Promise<void>;
     onCancel: () => void;
     onDirtyChange: (dirty: boolean) => void;
   }
->(function StepForm({ init, blocks, onNewBlock, onSave, onCancel, onDirtyChange }, ref) {
+>(function StepForm({ init, blocks, planTasks, onNewBlock, onSave, onCancel, onDirtyChange }, ref) {
   const toast = useToast();
   const [fields, setFields] = useState<StepFields>(init.fields);
   const [drafts, setDrafts] = useState<DraftCapture[]>(init.drafts);
@@ -261,6 +264,29 @@ export const StepForm = forwardRef<
               </option>
             ))}
             <option value="__new">+ New block…</option>
+          </select>
+        </Field>
+        <Field label="Planning task (optional)" htmlFor="f-plan">
+          <select
+            id="f-plan"
+            className="ios-input"
+            value={fields.plan_task_id ?? ""}
+            onChange={(e) => set("plan_task_id", e.target.value || null)}
+          >
+            <option value="">— Not linked —</option>
+            {Array.from(new Set(planTasks.map((t) => t.phase)))
+              .sort(comparePhases)
+              .map((phase) => (
+                <optgroup key={phase} label={phase}>
+                  {planTasks
+                    .filter((t) => t.phase === phase)
+                    .map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.titre}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
           </select>
         </Field>
         <Field label="Title" htmlFor="f-titre" hint={<SuggestHint show={suggested.has("titre")} />}>

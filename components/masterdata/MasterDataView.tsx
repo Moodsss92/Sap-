@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { copyToClipboard } from "@/lib/exportText";
-import { MD_ETAT_LABEL, MD_TYPES, mdToText, mdTypeLabel, type MasterData, type MdEtat } from "@/lib/masterData";
+import { MD_ETAT_LABEL, MD_TYPES, csvName, downloadText, mdToCsv, mdToText, mdTypeLabel, type MasterData, type MdEtat } from "@/lib/masterData";
 import type { Step } from "@/lib/types";
 import { Icon } from "../ui/Badges";
 import { SegmentedControl } from "../ui/SegmentedControl";
@@ -69,19 +69,33 @@ export function MasterDataView({
     }
   };
 
+  const exportCsv = (list: MasterData[], label: string) => {
+    if (!list.length) return toast("Nothing to export.", "error");
+    downloadText(mdToCsv(list, stepLabel), csvName(label));
+    toast(`${list.length} row${list.length > 1 ? "s" : ""} exported as CSV`, "success");
+  };
+
   return (
-    <div className="mx-auto max-w-[1300px] space-y-5 pb-16">
+    <div className="mx-auto max-w-[1300px] space-y-4 pb-16 sm:space-y-5">
       <section className="card p-5" aria-label="Master data filters">
-        <div className="flex items-center gap-3">
-          <h1 className="flex-1 text-[20px] font-bold tracking-tight">Data created or copied in SAP</h1>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <h1 className="w-full text-[20px] font-bold tracking-tight sm:w-auto sm:flex-1">Data created or copied in SAP</h1>
           <button type="button" onClick={copy} disabled={!base.length} className="btn-tinted">
             <Icon name="copy" className="h-4 w-4" /> Copy as text
+          </button>
+          <button
+            type="button"
+            onClick={() => exportCsv(type ? base.filter((r) => r.type === type) : base, type ? mdTypeLabel(type) : "all")}
+            disabled={!base.length}
+            className="btn-tinted"
+          >
+            <Icon name="doc" className="h-4 w-4" /> CSV {type ? mdTypeLabel(type) : "(all)"}
           </button>
           <button type="button" onClick={onAdd} className="btn-blue">
             <Icon name="plus" className="h-4 w-4" /> Add master data
           </button>
         </div>
-        <div className="mt-4 flex items-center gap-3">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Icon name="search" className="pointer-events-none absolute left-2.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-label3" />
             <label htmlFor="md-search" className="sr-only">
@@ -96,7 +110,7 @@ export function MasterDataView({
               className="w-full rounded-[10px] bg-fill/[0.12] py-2 pl-9 pr-3 text-[14px] outline-none placeholder:text-label3 focus:ring-2 focus:ring-blue/50"
             />
           </div>
-          <div className="w-[260px]">
+          <div className="w-full sm:w-[260px]">
             <SegmentedControl
               label="Status"
               size="sm"
@@ -144,11 +158,14 @@ export function MasterDataView({
           const created = list.filter((r) => r.etat === "cree").length;
           return (
             <section key={t} className="card overflow-hidden" aria-label={mdTypeLabel(t)}>
-              <header className="flex items-baseline gap-2 px-4 pb-2 pt-3">
+              <header className="flex items-center gap-2 px-4 pb-2 pt-3">
                 <h2 className="text-[16px] font-semibold">{mdTypeLabel(t)}</h2>
-                <span className="text-[13px] text-label3">
-                  {list.length} · {created} created
+                <span className="flex-1 text-[13px] text-label3">
+                  {list.length} · {created} created · {list.length - created} planned
                 </span>
+                <button type="button" onClick={() => exportCsv(list, mdTypeLabel(t))} className="btn-plain h-7 min-h-0 px-1 text-[13px]">
+                  CSV
+                </button>
               </header>
               <MdTable rows={list} stepLabel={stepLabel} onEdit={onEdit} onOpenStep={onOpenStep} />
             </section>
