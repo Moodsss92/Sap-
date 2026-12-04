@@ -81,7 +81,19 @@ insert into _md_src (type, cle, old_keys, nom, lien, tcode, resp, remarque) valu
 -- 5. Info records (numéros SAP à ajouter plus tard à la main)
 ('Info record', 'IR-102005-120004-P2BR', '{}', 'TV stand – TV standaard', 'P2BR / 2BR', 'ME11', 'Moad', '€20 per 1 PC · tax 1L · planned delivery 5 days · standard'),
 ('Info record', 'IR-102005-120004-P2BX', '{}', 'TV stand – TV standaard', 'P2BX / 2BX', 'ME11', 'Moad', '€20 per 1 PC · tax 0I · planned delivery 5 days · standard'),
-('Info record', 'IR-102005-120004-P2AN', '{}', 'TV stand – TV standaard', 'P2AN / 2AN', 'ME11', 'Moad', '€20 per 1 PC · tax 0I · planned delivery 5 days · standard');
+('Info record', 'IR-102005-120004-P2AN', '{}', 'TV stand – TV standaard', 'P2AN / 2AN', 'ME11', 'Moad', '€20 per 1 PC · tax 0I · planned delivery 5 days · standard'),
+
+-- 6. BOM et production versions restantes (renumérotées le 04.12.2026)
+('BOM', '220002-P2AN', '{T2-220002 / P2AN}',        'OLED screen', 'P2AN', 'CS01', null,    'usage 1 · valid from 01.11.2026 · 1 × 220003 polymer plate · 1 × 120002 power unit'),
+('BOM', '320001-P2BR', '{T2-320001 / P2BR · P2BX}', 'LED TV',      'P2BR', 'CS01', null,    'usage 1 · valid from 01.11.2026 · 1 × 220001 LED screen · 1 × 120003 TV remote · 1 × 120004 TV stand · 2 × 220004 speaker · 1 × 420002 printed box'),
+('BOM', '320001-P2BX', '{}',                        'LED TV',      'P2BX', 'CS01', 'Mazen', 'usage 1 · valid from 01.11.2026 · 1 × 220001 LED screen · 1 × 120003 TV remote · 1 × 120004 TV stand · 2 × 220004 speaker · 1 × 420002 printed box'),
+('BOM', '320002-P2AN', '{T2-320002 / P2AN}',        'OLED TV',     'P2AN', 'CS01', null,    'usage 1 · valid from 01.11.2026 · 1 × 220002 OLED screen · 1 × 120003 TV remote · 1 × 120004 TV stand · 2 × 220004 speaker · 1 × 420002 printed box'),
+('BOM', '320003-P2BR', '{T2-320003 / P2BR}',        'Soundbar',    'P2BR', 'CS01', null,    'usage 1 · valid from 01.11.2026 · 1 × 120005 soundbar casing · 4 × 220004 speaker'),
+('Production version', '220002-P2AN-0001', '{0001 · T2-220002 / P2AN}', 'T2 OLED screen PV1', null, 'C223', null, '0001 · valid 01.11.2026–31.12.9999 · lot 1–99,999,999 · alt. BOM 1 · usage 1'),
+('Production version', '320001-P2BR-0001', '{0001 · T2-320001 / P2BR}', 'T2 LED TV PV1',      null, 'C223', null, '0001 · valid 01.11.2026–31.12.9999 · lot 1–99,999,999 · alt. BOM 1 · usage 1'),
+('Production version', '320001-P2BX-0001', '{0001 · T2-320001 / P2BX}', 'T2 LED TV PV1',      null, 'C223', null, '0001 · valid 01.11.2026–31.12.9999 · lot 1–99,999,999 · alt. BOM 1 · usage 1'),
+('Production version', '320002-P2AN-0001', '{0001 · T2-320002 / P2AN}', 'T2 OLED TV PV1',     null, 'C223', null, '0001 · valid 01.11.2026–31.12.9999 · lot 1–99,999,999 · alt. BOM 1 · usage 1'),
+('Production version', '320003-P2BR-0001', '{0001 · T2-320003 / P2BR}', 'T2 Soundbar PV1',    null, 'C223', null, '0001 · valid 01.11.2026–31.12.9999 · lot 1–99,999,999 · alt. BOM 1 · usage 1');
 
 -- 1. Ancien numéro → nouveau (seulement si le nouveau n'existe pas encore)
 update public.master_data m
